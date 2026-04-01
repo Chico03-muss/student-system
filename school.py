@@ -261,13 +261,12 @@ class StudentManagementSystem:
             
             ttk.Label(update_window, text="Update Student Information", font=('Arial', 12, 'bold')).pack(pady=10)
             
-            # Name
+            #name 
             ttk.Label(update_window, text="Name:").pack()
             name_entry = ttk.Entry(update_window, width=30)
             name_entry.insert(0, student.name)
             name_entry.pack(pady=5)
             
-            # Program
             ttk.Label(update_window, text="Program:").pack()
             program_entry = ttk.Entry(update_window, width=30)
             program_entry.insert(0, student.program)
@@ -298,7 +297,6 @@ class StudentManagementSystem:
             ttk.Button(update_window, text="Save Changes", command=save_update).pack(pady=20)
     
     def delete_student(self):
-        """Delete selected student and store in undo stack"""
         selected = self.tree.selection()
         
         if not selected:
@@ -311,7 +309,6 @@ class StudentManagementSystem:
         student_program = item['values'][2]
         student_year = item['values'][3]
         
-        # Confirm deletion
         if messagebox.askyesno("Confirm Delete", f"Delete student {student_name}?"):
             # Get full student object before deletion for undo
             student = self.db.get_student_by_id(student_id)
@@ -334,8 +331,6 @@ class StudentManagementSystem:
                     messagebox.showerror("Error", "Failed to delete student")
     
     def undo_delete(self):
-        """Undo the last delete operation"""
-        # Get the last deleted student from stack
         last_deleted = self.undo_stack.pop()
         
         if last_deleted:
@@ -347,7 +342,6 @@ class StudentManagementSystem:
                 )
                 return
             
-            # Restore the student to database
             if self.db.add_student(last_deleted):
                 self.display_all_students()
                 self.update_status(f"Undo successful! Restored: {last_deleted.name}")
@@ -361,7 +355,6 @@ class StudentManagementSystem:
                 )
             else:
                 messagebox.showerror("Error", "Failed to restore student")
-                # Push back to stack if restore failed
                 self.undo_stack.push(last_deleted)
         else:
             # No student to undo
@@ -372,12 +365,9 @@ class StudentManagementSystem:
             )
     
     def display_all_students(self):
-        """Display all students in treeview"""
-        # Clear existing items
         for item in self.tree.get_children():
             self.tree.delete(item)
         
-        # Get all students from database
         students = self.db.load_all_students()
         
         # Add to treeview
@@ -389,7 +379,6 @@ class StudentManagementSystem:
                 student.year
             ))
         
-        # Update status with count
         if students:
             self.update_status(f"Showing {len(students)} students")
     
@@ -425,23 +414,17 @@ class StudentManagementSystem:
         self.year_combo.set(1)
     
     def update_status(self, message):
-        """Update status bar message"""
         self.status_bar.config(text=message)
-        # Optional: clear status after 3 seconds
         self.root.after(3000, lambda: self.status_bar.config(text="Ready"))
     
     def __del__(self):
         """Close database connection on exit"""
         if hasattr(self, 'db'):
             self.db.close()
-
-# ========== MAIN PROGRAM ==========
-
-def main():
+    def main():
     root = tk.Tk()
     app = StudentManagementSystem(root)
     
-    # Handle window close
     def on_closing():
         if messagebox.askokcancel("Quit", "Do you want to quit?"):
             if hasattr(app, 'db'):
